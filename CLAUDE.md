@@ -43,7 +43,6 @@ inside generator-owned trees must be declared in `metaphor.codegen.yaml`
 - **MUST** put custom logic in an extension file (`<name>.ext.rs`, `mod.ext.rs`, `lib.ext.rs`) or in a `user_owned`-declared sibling file, which is never regenerated.
 - **MUST** define services as type aliases: `pub type SessionService = GenericCrudService<...>`. Don't hand-roll `impl` for CRUD.
 - **MUST** define repositories as thin newtypes over `GenericCrudRepository`.
-- **MUST** bind the company scope in EVERY transactional repository method (`bind_current_company(&mut tx)` after `pool.begin()`); direct-pool statements go through the `backbone_orm::company_scope` `*_scoped` helpers. This is RLS LAW — a missed bind is a fence hole, not a style fault.
 - **MUST** audit every decision row (`livechat.livechat_audit_log`) — assignment, refusal, park, expiry, throttle refusal: durable trace over in-memory gossip.
 - **MUST** keep the ladder set-based: ONE statement, no per-record compute in a loop, no `random.choice` — capacity, the 120s assignment buffer (on every path), the one 1800s ongoing window, rungs 0..9, total-order tie-breaks.
 - **MUST** keep the chatbot vocabulary CLOSED at the seven step types; routing is forward-only (sequence increases); the pointer is one column + message rows.
@@ -51,7 +50,7 @@ inside generator-owned trees must be declared in `metaphor.codegen.yaml`
 - **NEVER** write ad-hoc axum routes; CRUD goes through `BackboneCrudHandler`.
 - **NEVER** bypass `GenericCrudRepository` for simple CRUD — extend it via custom methods.
 - **NEVER** touch another module's schema YAML.
-- **NEVER** add a sibling-module crate dependency (website, mail, events are reached through the port traits in `src/application/service/*_port.rs`, host-composed).
+- **NEVER** add a sibling-module crate dependency beyond `backbone-auditlog` (website, mail, events are reached through the port traits in `src/application/service/*_port.rs`, host-composed; a new edge needs backbone-framework's `scripts/module-deps.allow`).
 - **MUST** read and follow the target repo's own `CLAUDE.md` when working across repos — before editing in another repo, read its rules; the more local `CLAUDE.md` always wins.
 
 ## Four-layer folder cheatsheet
@@ -108,11 +107,6 @@ applied in order, fenced claims proven under a NOSUPERUSER NOBYPASSRLS
 probe role. A missing scratch Postgres panics the suite — probes never
 skip. Never point them at 5432 (the live dev database).
 
-## graphify
-
-This project may have a knowledge graph at graphify-out/. If
-graphify-out/graph.json exists, prefer `graphify query "<question>"` over
-raw grepping; run `graphify update .` after modifying code.
 
 <!-- rust-rules:start (one identical copy in every Rust repo; full text: metaphora docs/handbook/rust-rules.md) -->
 ## Rust rules (NS01 to NS12)
