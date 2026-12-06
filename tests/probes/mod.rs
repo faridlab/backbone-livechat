@@ -11,6 +11,7 @@ pub mod ladder_determinism;
 pub mod ledger_uniques;
 pub mod outcome_per_record;
 pub mod rating_once;
+pub mod session_grant_move;
 pub mod sweep_lifecycle;
 pub mod throttle_windows;
 pub mod website_bridge_overlays;

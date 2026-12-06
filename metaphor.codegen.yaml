@@ -194,6 +194,15 @@ user_owned:
   - "migrations/20260912120000_strip_tenancy.up.sql"
   - "migrations/20260912120000_strip_tenancy.down.sql"
 
+  # Hand-written grant move: role grants of the old conversation permission names
+  # `session:<action>` move onto `livechat_session:<action>`, so a chat grant never reaches
+  # the identity module's sign-in sessions. Idempotent, with an exact inverse down.
+  - "migrations/20260915223650_move_session_grants_to_livechat_session.up.sql"
+  - "migrations/20260915223650_move_session_grants_to_livechat_session.down.sql"
+
+  # Lib tests of the generated session routes' permission namespace.
+  - "src/presentation/http/session_permission_tests.rs"
+
   # Hand-authored module documentation (operator + spec).
   - "README.md"
   - "SPEC.md"
