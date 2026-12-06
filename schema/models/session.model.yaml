@@ -27,6 +27,15 @@ models:
   - name: Session
     collection: sessions
     read_only: true
+    # Its own permission namespace: the identity module owns `session:*` (sign-in sessions), so a
+    # grant meant for chat conversations must never be spelled the same way.
+    requires:
+      read: "livechat_session:read"
+      create: "livechat_session:create"
+      update: "livechat_session:update"
+      delete: "livechat_session:delete"
+      restore: "livechat_session:restore"
+      purge: "livechat_session:purge"
     description: "Session — one visitor conversation. Open = closed_at IS NULL; the status machine (waiting/in_progress/need_help), the failure column with declared writers, the chatbot pointer, the operator binding, the bridge overlays (pending request, visitor facts), and the message counters. Read-only over HTTP — system-only writes through the declared verbs."
     fields:
       id:

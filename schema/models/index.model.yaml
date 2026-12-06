@@ -88,6 +88,12 @@ shared_types:
 
 # Import each entity model. Discovery is a recursive glob, but the list is
 # kept accurate for readers.
+# The conversation permissions are spelled `livechat_session:*`: the identity module owns
+# `session:*` for sign-in sessions, and one spelling for both would let a chat grant reach them.
+authorization:
+  permissions:
+    livechat_session: [read, create, update, delete, restore, purge]
+
 imports:
   - channel.model.yaml                # Channel
   - channel_member.model.yaml         # ChannelMember
