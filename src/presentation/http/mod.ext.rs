@@ -9,3 +9,7 @@ pub mod admin_routes;
 pub mod public_routes;
 pub use admin_routes::{livechat_admin_routes, LivechatActor, LivechatAdminState};
 pub use public_routes::{livechat_public_routes, LivechatPublicState, PublicSessionView};
+
+// The generated session routes' permission namespace, pinned (hand-written tests).
+#[cfg(test)]
+mod session_permission_tests;

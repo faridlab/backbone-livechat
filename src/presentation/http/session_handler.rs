@@ -86,6 +86,12 @@ impl axum::response::IntoResponse for SessionError {
 pub fn session_permissions() -> backbone_core::http::CrudPermissions {
     backbone_core::http::CrudPermissions::new("session")
         .in_module("livechat")
+        .requiring(backbone_core::permission::Gate::Read, "livechat_session:read")
+        .requiring(backbone_core::permission::Gate::Create, "livechat_session:create")
+        .requiring(backbone_core::permission::Gate::Update, "livechat_session:update")
+        .requiring(backbone_core::permission::Gate::Delete, "livechat_session:delete")
+        .requiring(backbone_core::permission::Gate::Restore, "livechat_session:restore")
+        .requiring(backbone_core::permission::Gate::Purge, "livechat_session:purge")
 }
 
 /// Create Axum router with all 16 Backbone endpoints for Session.
