@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Releases before 0.11.0 are described in their release commits.
+
+## [0.11.0] - 2026-12-06
+
+### Security
+
+- The conversation (Session) routes now require `livechat_session:<action>` (`read`, `create`,
+  `update`, `delete`, `restore`, `purge`) instead of `session:<action>`. The identity module owns
+  `session:*` for sign-in sessions, so a grant meant for chat could also reach every user's
+  sign-in sessions. The module-wide `livechat:<action>` spelling no longer opens these routes
+  either: a renamed permission accepts only its own name.
+
+### Added
+
+- Migration `20260915223649_seed_livechat_permissions_5601ab7a`: seeds the six
+  `livechat_session:*` permissions (the old `session:read` row is left in place; it is the
+  identity module's name too).
+- Migration `20260915223650_move_session_grants_to_livechat_session`: moves every
+  `public.role_permissions` row of `session:read|create|update|delete|restore|purge` and
+  `session:*` onto the matching `livechat_session:*` permission. Idempotent; a role that already
+  holds the new grant keeps one row; the identity-only `session:revoke` and `session:expire` stay.
+  The down migration moves them back. Skipped with a notice when the identity tables are absent.
+
+### Upgrading
+
+- Run the migrations. Grants written by the host under the old names after this release (seed
+  files, onboarding code) must use `livechat_session:<action>`.
+- A role that should also administer the identity module's sign-in sessions is granted
+  `session:<action>` again, deliberately: the move takes every existing `session:*` grant to chat.
