@@ -210,6 +210,9 @@ async fn public_view(
         Some(operator) => sessions
             .operator_display_name(operator)
             .await
+            .inspect_err(|err| {
+                tracing::warn!(error = %err, %operator, "operator display name could not be read");
+            })
             .ok()
             .flatten(),
         None => None,
@@ -462,7 +465,7 @@ async fn open_handler(
 
         // The visitor's own open WINS over any pending operator
         // invite on this channel (both sides notified, audited).
-        let _ = state
+        state
             .website_requests
             .cancel_pending_for_visitor(channel.id, &visitor_key, None)
             .await?;
@@ -684,7 +687,11 @@ async fn message_handler(
         }
         // The engine: a bot-owned session reacts (an agent-owned one
         // halts inside).
-        let _ = state.chatbot.on_visitor_interaction(session_id, None).await;
+        // The bot's reaction is a side effect of the delivered message, which stands
+        // even when the engine fails.
+        if let Err(err) = state.chatbot.on_visitor_interaction(session_id, None).await {
+            tracing::warn!(error = %err, error_code = err.code(), %session_id, "chatbot did not react to the visitor message");
+        }
         let fresh = state
             .sessions
             .find(session_id)
@@ -927,7 +934,18 @@ fn verify_guest(state: &LivechatPublicState, token: &str) -> Option<(Uuid, Strin
 /// 404).
 async fn binding_of(state: &LivechatPublicState, headers: &HeaderMap) -> Option<WebsiteBinding> {
     let host = host_header(headers)?;
-    state.bridge.resolve_website_by_host(&host).await.ok()
+    state
+        .bridge
+        .resolve_website_by_host(&host)
+        .await
+        .inspect_err(|err| match err {
+            // An outage must be visible; an unknown host is the ordinary 404.
+            LivechatError::Database(_) | LivechatError::Internal(_) => {
+                tracing::warn!(error = %err, %host, "website binding lookup failed");
+            }
+            _ => tracing::debug!(error_code = err.code(), %host, "host names no bound website"),
+        })
+        .ok()
 }
 
 /// The session read behind a verified guest token. Row isolation is

@@ -131,7 +131,17 @@ impl ChatbotService {
     /// the session view render it; nothing is minted).
     pub async fn pending_preview(&self, session: &SessionRow) -> Option<StepPreview> {
         let step_id = session.chatbot_current_step_id?;
-        let step = self.chatbot.step(step_id).await.ok().flatten()?;
+        // A preview is decoration on the session view: a failed read renders without it,
+        // but the failure is logged rather than dropped.
+        let step = self
+            .chatbot
+            .step(step_id)
+            .await
+            .inspect_err(|err| {
+                tracing::warn!(error = %err, %step_id, "chatbot step preview could not be read");
+            })
+            .ok()
+            .flatten()?;
         Some(StepPreview {
             step_type: step.step_type.clone(),
             message: step.message.clone(),

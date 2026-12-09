@@ -168,10 +168,14 @@ impl SessionCommandService {
     ) -> Result<CloseOutcome, LivechatError> {
         let outcome = self.sessions.close(session_id, reason, actor).await?;
         if let CloseOutcome::Closed(_) = &outcome {
-            let _ = self
+            // The rating prompt is best-effort: the close stands even when it fails.
+            if let Err(err) = self
                 .notifier
                 .notify(&LivechatNotice::RatingPrompt { session_id })
-                .await;
+                .await
+            {
+                tracing::warn!(error = %err, %session_id, "rating prompt not sent after close");
+            }
         }
         Ok(outcome)
     }
