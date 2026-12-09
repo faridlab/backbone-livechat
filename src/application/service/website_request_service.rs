@@ -182,13 +182,17 @@ impl WebsiteRequestService {
             .website_requests
             .cancel(session_id, by_visitor, actor)
             .await?;
-        let _ = self
+        // The notice is best-effort: the cancel stands even when it fails.
+        if let Err(err) = self
             .notifier
             .notify(&LivechatNotice::SessionCancelled {
                 session_id,
                 by_operator: !by_visitor,
             })
-            .await;
+            .await
+        {
+            tracing::warn!(error = %err, %session_id, "cancel notice not sent");
+        }
         Ok(row)
     }
 
