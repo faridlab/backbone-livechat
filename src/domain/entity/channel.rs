@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::LivechatMaxSessionsMode;
 use super::AuditMetadata;
+use super::LivechatMaxSessionsMode;
 
-/// Strongly-typed ID for Channel
+/// Strongly-typed ID for `Channel`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ChannelId(pub Uuid);
 
 impl ChannelId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for ChannelId {
@@ -31,23 +39,31 @@ impl std::str::FromStr for ChannelId {
 }
 
 impl From<Uuid> for ChannelId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<ChannelId> for Uuid {
-    fn from(id: ChannelId) -> Self { id.0 }
+    fn from(id: ChannelId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for ChannelId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for ChannelId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Channel {
     pub id: Uuid,
     pub name: String,
@@ -60,18 +76,25 @@ pub struct Channel {
     pub review_link: Option<String>,
     pub is_active: bool,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl Channel {
-    /// Create a builder for Channel
+    /// Create a builder for `Channel`
+    #[must_use]
     pub fn builder() -> ChannelBuilder {
         <ChannelBuilder as Default>::default()
     }
 
-    /// Create a new Channel with required fields
-    pub fn new(name: String, max_sessions_mode: LivechatMaxSessionsMode, max_sessions: i32, block_assignment_during_call: bool, is_active: bool) -> Self {
+    /// Create a new `Channel` with required fields
+    #[must_use]
+    pub fn new(
+        name: String,
+        max_sessions_mode: LivechatMaxSessionsMode,
+        max_sessions: i32,
+        block_assignment_during_call: bool,
+        is_active: bool,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             name,
@@ -88,79 +111,92 @@ impl Channel {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> ChannelId {
         ChannelId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the website_id field (chainable)
+    /// Set the `website_id` field (chainable)
+    #[must_use]
     pub fn with_website_id(mut self, value: Uuid) -> Self {
         self.website_id = Some(value);
         self
     }
 
-    /// Set the button_text field (chainable)
+    /// Set the `button_text` field (chainable)
+    #[must_use]
     pub fn with_button_text(mut self, value: String) -> Self {
         self.button_text = Some(value);
         self
     }
 
-    /// Set the welcome_message field (chainable)
+    /// Set the `welcome_message` field (chainable)
+    #[must_use]
     pub fn with_welcome_message(mut self, value: String) -> Self {
         self.welcome_message = Some(value);
         self
     }
 
-    /// Set the review_link field (chainable)
+    /// Set the `review_link` field (chainable)
+    #[must_use]
     pub fn with_review_link(mut self, value: String) -> Self {
         self.review_link = Some(value);
         self
@@ -175,37 +211,54 @@ impl Channel {
         for (key, value) in fields {
             match key.as_str() {
                 "name" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.name = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.name = v;
+                    }
                 }
                 "website_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.website_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.website_id = v;
+                    }
                 }
                 "button_text" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.button_text = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.button_text = v;
+                    }
                 }
                 "welcome_message" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.welcome_message = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.welcome_message = v;
+                    }
                 }
                 "max_sessions_mode" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.max_sessions_mode = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.max_sessions_mode = v;
+                    }
                 }
                 "max_sessions" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.max_sessions = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.max_sessions = v;
+                    }
                 }
                 "block_assignment_during_call" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.block_assignment_during_call = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.block_assignment_during_call = v;
+                    }
                 }
                 "review_link" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.review_link = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.review_link = v;
+                    }
                 }
                 "is_active" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_active = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_active = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for Channel {
@@ -225,8 +278,8 @@ impl backbone_core::PersistentEntity for Channel {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -254,7 +307,10 @@ impl backbone_orm::EntityRepoMeta for Channel {
         let mut m = std::collections::HashMap::new();
         m.insert("id".to_string(), "uuid".to_string());
         m.insert("website_id".to_string(), "uuid".to_string());
-        m.insert("max_sessions_mode".to_string(), "livechat_max_sessions_mode".to_string());
+        m.insert(
+            "max_sessions_mode".to_string(),
+            "livechat_max_sessions_mode".to_string(),
+        );
         m
     }
     fn search_fields() -> &'static [&'static str] {
@@ -262,10 +318,10 @@ impl backbone_orm::EntityRepoMeta for Channel {
     }
 }
 
-/// Builder for Channel entity
+/// Builder for the `Channel` entity
 ///
-/// Provides a fluent API for constructing Channel instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `Channel` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct ChannelBuilder {
     name: Option<String>,
@@ -280,63 +336,74 @@ pub struct ChannelBuilder {
 }
 
 impl ChannelBuilder {
-    /// Set the name field (required)
+    /// Set the `name` field (required)
+    #[must_use]
     pub fn name(mut self, value: String) -> Self {
         self.name = Some(value);
         self
     }
 
-    /// Set the website_id field (optional)
+    /// Set the `website_id` field (optional)
+    #[must_use]
     pub fn website_id(mut self, value: Uuid) -> Self {
         self.website_id = Some(value);
         self
     }
 
-    /// Set the button_text field (optional)
+    /// Set the `button_text` field (optional)
+    #[must_use]
     pub fn button_text(mut self, value: String) -> Self {
         self.button_text = Some(value);
         self
     }
 
-    /// Set the welcome_message field (optional)
+    /// Set the `welcome_message` field (optional)
+    #[must_use]
     pub fn welcome_message(mut self, value: String) -> Self {
         self.welcome_message = Some(value);
         self
     }
 
-    /// Set the max_sessions_mode field (default: `LivechatMaxSessionsMode::default()`)
+    /// Set the `max_sessions_mode` field (default: `LivechatMaxSessionsMode::default()`)
+    #[must_use]
     pub fn max_sessions_mode(mut self, value: LivechatMaxSessionsMode) -> Self {
         self.max_sessions_mode = Some(value);
         self
     }
 
-    /// Set the max_sessions field (default: `1`)
+    /// Set the `max_sessions` field (default: `1`)
+    #[must_use]
     pub fn max_sessions(mut self, value: i32) -> Self {
         self.max_sessions = Some(value);
         self
     }
 
-    /// Set the block_assignment_during_call field (default: `false`)
+    /// Set the `block_assignment_during_call` field (default: `false`)
+    #[must_use]
     pub fn block_assignment_during_call(mut self, value: bool) -> Self {
         self.block_assignment_during_call = Some(value);
         self
     }
 
-    /// Set the review_link field (optional)
+    /// Set the `review_link` field (optional)
+    #[must_use]
     pub fn review_link(mut self, value: String) -> Self {
         self.review_link = Some(value);
         self
     }
 
-    /// Set the is_active field (default: `true`)
+    /// Set the `is_active` field (default: `true`)
+    #[must_use]
     pub fn is_active(mut self, value: bool) -> Self {
         self.is_active = Some(value);
         self
     }
 
-    /// Build the Channel entity
+    /// Build the `Channel` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<Channel, String> {
         let name = self.name.ok_or_else(|| "name is required".to_string())?;
 

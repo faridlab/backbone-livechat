@@ -10,6 +10,11 @@ pub mod audit;
 pub mod admin_config_repository;
 pub mod chatbot_command_repository;
 pub mod crm_bridge_repository;
+// The hand-owned CRUD repositories: the generated index declares nothing for a user_owned file.
+mod member_history_repository;
+mod rating_repository;
+pub use member_history_repository::MemberHistoryRepository;
+pub use rating_repository::RatingRepository;
 pub mod report_repository;
 pub mod selection_repository;
 pub mod session_command_repository;

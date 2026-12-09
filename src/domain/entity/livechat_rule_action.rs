@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "livechat_rule_action", rename_all = "snake_case")]
 pub enum LivechatRuleAction {
+    #[default]
     DisplayButton,
     DisplayButtonAndText,
     AutoPopup,
@@ -35,13 +34,7 @@ impl FromStr for LivechatRuleAction {
             "display_button_and_text" => Ok(Self::DisplayButtonAndText),
             "auto_popup" => Ok(Self::AutoPopup),
             "hide_button" => Ok(Self::HideButton),
-            _ => Err(format!("Unknown LivechatRuleAction variant: {}", s)),
+            _ => Err(format!("Unknown LivechatRuleAction variant: {s}")),
         }
-    }
-}
-
-impl Default for LivechatRuleAction {
-    fn default() -> Self {
-        Self::DisplayButton
     }
 }

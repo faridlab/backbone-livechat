@@ -12,22 +12,22 @@ pub mod chatbot_step;
 pub mod chatbot_step_trigger;
 pub mod conversation_tag;
 pub mod expertise_tag;
+pub mod livechat_chatbot_condition;
+pub mod livechat_close_reason;
+pub mod livechat_failure;
+pub mod livechat_max_sessions_mode;
+pub mod livechat_persona;
+pub mod livechat_rated_persona;
+pub mod livechat_rule_action;
+pub mod livechat_session_outcome;
+pub mod livechat_session_status;
+pub mod livechat_step_type;
 pub mod member_history;
 pub mod operator_expertise;
 pub mod operator_profile;
 pub mod rating;
 pub mod session;
 pub mod session_tag;
-pub mod livechat_max_sessions_mode;
-pub mod livechat_rule_action;
-pub mod livechat_chatbot_condition;
-pub mod livechat_step_type;
-pub mod livechat_persona;
-pub mod livechat_rated_persona;
-pub mod livechat_session_status;
-pub mod livechat_failure;
-pub mod livechat_session_outcome;
-pub mod livechat_close_reason;
 
 // Re-exports
 pub use channel::Channel;
@@ -60,6 +60,16 @@ pub use conversation_tag::ConversationTagId;
 pub use expertise_tag::ExpertiseTag;
 pub use expertise_tag::ExpertiseTagBuilder;
 pub use expertise_tag::ExpertiseTagId;
+pub use livechat_chatbot_condition::LivechatChatbotCondition;
+pub use livechat_close_reason::LivechatCloseReason;
+pub use livechat_failure::LivechatFailure;
+pub use livechat_max_sessions_mode::LivechatMaxSessionsMode;
+pub use livechat_persona::LivechatPersona;
+pub use livechat_rated_persona::LivechatRatedPersona;
+pub use livechat_rule_action::LivechatRuleAction;
+pub use livechat_session_outcome::LivechatSessionOutcome;
+pub use livechat_session_status::LivechatSessionStatus;
+pub use livechat_step_type::LivechatStepType;
 pub use member_history::MemberHistory;
 pub use member_history::MemberHistoryBuilder;
 pub use member_history::MemberHistoryId;
@@ -78,16 +88,6 @@ pub use session::SessionId;
 pub use session_tag::SessionTag;
 pub use session_tag::SessionTagBuilder;
 pub use session_tag::SessionTagId;
-pub use livechat_max_sessions_mode::LivechatMaxSessionsMode;
-pub use livechat_rule_action::LivechatRuleAction;
-pub use livechat_chatbot_condition::LivechatChatbotCondition;
-pub use livechat_step_type::LivechatStepType;
-pub use livechat_persona::LivechatPersona;
-pub use livechat_rated_persona::LivechatRatedPersona;
-pub use livechat_session_status::LivechatSessionStatus;
-pub use livechat_failure::LivechatFailure;
-pub use livechat_session_outcome::LivechatSessionOutcome;
-pub use livechat_close_reason::LivechatCloseReason;
 
 // ==========================================================================
 // Entity Trait
@@ -116,9 +116,9 @@ pub trait Entity: Debug + Clone {
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 /// Audit metadata stored as JSONB in the database
 ///
@@ -153,42 +153,44 @@ pub struct AuditMetadata {
 }
 
 impl AuditMetadata {
-    /// Create new audit metadata with created_at set to now
-    pub fn new() -> Self {
+    /// Create new audit metadata created at `now`
+    #[must_use]
+    pub fn new_at(now: DateTime<Utc>) -> Self {
         Self {
-            created_at: Some(Utc::now()),
-            ..Default::default()
+            created_at: Some(now),
+            ..Self::default()
         }
     }
 
-    /// Create with creator ID
-    pub fn with_creator(creator_id: Uuid) -> Self {
+    /// Create audit metadata created by `creator_id` at `now`
+    #[must_use]
+    pub fn with_creator_at(creator_id: Uuid, now: DateTime<Utc>) -> Self {
         Self {
-            created_at: Some(Utc::now()),
+            created_at: Some(now),
             created_by: Some(creator_id),
-            ..Default::default()
+            ..Self::default()
         }
     }
 
-    /// Touch the record (update updated_at)
-    pub fn touch(&mut self) {
-        self.updated_at = Some(Utc::now());
+    /// Touch the record: it was updated at `now`
+    pub fn touch_at(&mut self, now: DateTime<Utc>) {
+        self.updated_at = Some(now);
     }
 
-    /// Touch with updater ID
-    pub fn touch_by(&mut self, updater_id: Uuid) {
-        self.updated_at = Some(Utc::now());
+    /// Touch the record: `updater_id` updated it at `now`
+    pub fn touch_by_at(&mut self, updater_id: Uuid, now: DateTime<Utc>) {
+        self.updated_at = Some(now);
         self.updated_by = Some(updater_id);
     }
 
-    /// Soft delete the record
-    pub fn soft_delete(&mut self) {
-        self.deleted_at = Some(Utc::now());
+    /// Soft delete the record at `now`
+    pub fn soft_delete_at(&mut self, now: DateTime<Utc>) {
+        self.deleted_at = Some(now);
     }
 
-    /// Soft delete with deleter ID
-    pub fn soft_delete_by(&mut self, deleter_id: Uuid) {
-        self.deleted_at = Some(Utc::now());
+    /// Soft delete the record: `deleter_id` deleted it at `now`
+    pub fn soft_delete_by_at(&mut self, deleter_id: Uuid, now: DateTime<Utc>) {
+        self.deleted_at = Some(now);
         self.deleted_by = Some(deleter_id);
     }
 
@@ -199,11 +201,13 @@ impl AuditMetadata {
     }
 
     /// Check if record is deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.deleted_at.is_some()
     }
 
     /// Check if record is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.deleted_at.is_none()
     }

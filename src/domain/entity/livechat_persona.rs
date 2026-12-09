@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "livechat_persona", rename_all = "snake_case")]
 pub enum LivechatPersona {
+    #[default]
     Agent,
     Visitor,
     Bot,
@@ -32,13 +31,7 @@ impl FromStr for LivechatPersona {
             "agent" => Ok(Self::Agent),
             "visitor" => Ok(Self::Visitor),
             "bot" => Ok(Self::Bot),
-            _ => Err(format!("Unknown LivechatPersona variant: {}", s)),
+            _ => Err(format!("Unknown LivechatPersona variant: {s}")),
         }
-    }
-}
-
-impl Default for LivechatPersona {
-    fn default() -> Self {
-        Self::Agent
     }
 }

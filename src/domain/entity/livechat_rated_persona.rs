@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "livechat_rated_persona", rename_all = "snake_case")]
 pub enum LivechatRatedPersona {
+    #[default]
     Agent,
     Bot,
 }
@@ -29,13 +28,7 @@ impl FromStr for LivechatRatedPersona {
         match s.to_lowercase().as_str() {
             "agent" => Ok(Self::Agent),
             "bot" => Ok(Self::Bot),
-            _ => Err(format!("Unknown LivechatRatedPersona variant: {}", s)),
+            _ => Err(format!("Unknown LivechatRatedPersona variant: {s}")),
         }
-    }
-}
-
-impl Default for LivechatRatedPersona {
-    fn default() -> Self {
-        Self::Agent
     }
 }

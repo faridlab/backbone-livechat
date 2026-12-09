@@ -4,8 +4,10 @@
 //!
 //! Uses backbone-orm's `DatabaseOperations<T>` trait.
 
-mod channel_repository;
+mod entity_io;
+
 mod channel_member_repository;
+mod channel_repository;
 mod channel_rule_repository;
 mod chatbot_answer_repository;
 mod chatbot_message_repository;
@@ -14,18 +16,16 @@ mod chatbot_step_repository;
 mod chatbot_step_trigger_repository;
 mod conversation_tag_repository;
 mod expertise_tag_repository;
-mod member_history_repository;
 mod operator_expertise_repository;
 mod operator_profile_repository;
-mod rating_repository;
 mod session_repository;
 mod session_tag_repository;
 
 // Custom persistence modules
 
 // Re-exports
-pub use channel_repository::ChannelRepository;
 pub use channel_member_repository::ChannelMemberRepository;
+pub use channel_repository::ChannelRepository;
 pub use channel_rule_repository::ChannelRuleRepository;
 pub use chatbot_answer_repository::ChatbotAnswerRepository;
 pub use chatbot_message_repository::ChatbotMessageRepository;
@@ -34,18 +34,15 @@ pub use chatbot_step_repository::ChatbotStepRepository;
 pub use chatbot_step_trigger_repository::ChatbotStepTriggerRepository;
 pub use conversation_tag_repository::ConversationTagRepository;
 pub use expertise_tag_repository::ExpertiseTagRepository;
-pub use member_history_repository::MemberHistoryRepository;
 pub use operator_expertise_repository::OperatorExpertiseRepository;
 pub use operator_profile_repository::OperatorProfileRepository;
-pub use rating_repository::RatingRepository;
 pub use session_repository::SessionRepository;
 pub use session_tag_repository::SessionTagRepository;
 
 // Re-export backbone-orm types
 pub use backbone_orm::repository::{
-    DatabaseOperations, PostgresRepository,
-    PaginationParams, PaginationInfo, PaginatedResult,
-    FilterParams, FilterCondition, SortParams, SortDirection,
+    DatabaseOperations, FilterCondition, FilterParams, PaginatedResult, PaginationInfo,
+    PaginationParams, PostgresRepository, SortDirection, SortParams,
 };
 
 // Re-export custom persistence types

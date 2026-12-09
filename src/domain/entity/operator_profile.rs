@@ -1,18 +1,26 @@
+use super::AuditMetadata;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
-use super::AuditMetadata;
 
-/// Strongly-typed ID for OperatorProfile
+/// Strongly-typed ID for `OperatorProfile`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct OperatorProfileId(pub Uuid);
 
 impl OperatorProfileId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for OperatorProfileId {
@@ -29,23 +37,31 @@ impl std::str::FromStr for OperatorProfileId {
 }
 
 impl From<Uuid> for OperatorProfileId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<OperatorProfileId> for Uuid {
-    fn from(id: OperatorProfileId) -> Self { id.0 }
+    fn from(id: OperatorProfileId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for OperatorProfileId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for OperatorProfileId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OperatorProfile {
     pub id: Uuid,
     pub user_id: Uuid,
@@ -54,17 +70,18 @@ pub struct OperatorProfile {
     pub last_heartbeat_at: Option<DateTime<Utc>>,
     pub last_assigned_at: Option<DateTime<Utc>>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl OperatorProfile {
-    /// Create a builder for OperatorProfile
+    /// Create a builder for `OperatorProfile`
+    #[must_use]
     pub fn builder() -> OperatorProfileBuilder {
         <OperatorProfileBuilder as Default>::default()
     }
 
-    /// Create a new OperatorProfile with required fields
+    /// Create a new `OperatorProfile` with required fields
+    #[must_use]
     pub fn new(user_id: Uuid, languages: Vec<String>) -> Self {
         Self {
             id: Uuid::new_v4(),
@@ -78,73 +95,85 @@ impl OperatorProfile {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> OperatorProfileId {
         OperatorProfileId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the display_name field (chainable)
+    /// Set the `display_name` field (chainable)
+    #[must_use]
     pub fn with_display_name(mut self, value: String) -> Self {
         self.display_name = Some(value);
         self
     }
 
-    /// Set the last_heartbeat_at field (chainable)
+    /// Set the `last_heartbeat_at` field (chainable)
+    #[must_use]
     pub fn with_last_heartbeat_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_heartbeat_at = Some(value);
         self
     }
 
-    /// Set the last_assigned_at field (chainable)
+    /// Set the `last_assigned_at` field (chainable)
+    #[must_use]
     pub fn with_last_assigned_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_assigned_at = Some(value);
         self
@@ -159,25 +188,34 @@ impl OperatorProfile {
         for (key, value) in fields {
             match key.as_str() {
                 "user_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.user_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.user_id = v;
+                    }
                 }
                 "display_name" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.display_name = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.display_name = v;
+                    }
                 }
                 "languages" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.languages = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.languages = v;
+                    }
                 }
                 "last_heartbeat_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.last_heartbeat_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.last_heartbeat_at = v;
+                    }
                 }
                 "last_assigned_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.last_assigned_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.last_assigned_at = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for OperatorProfile {
@@ -197,8 +235,8 @@ impl backbone_core::PersistentEntity for OperatorProfile {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -235,10 +273,10 @@ impl backbone_orm::EntityRepoMeta for OperatorProfile {
     }
 }
 
-/// Builder for OperatorProfile entity
+/// Builder for the `OperatorProfile` entity
 ///
-/// Provides a fluent API for constructing OperatorProfile instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `OperatorProfile` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct OperatorProfileBuilder {
     user_id: Option<Uuid>,
@@ -249,42 +287,53 @@ pub struct OperatorProfileBuilder {
 }
 
 impl OperatorProfileBuilder {
-    /// Set the user_id field (required)
+    /// Set the `user_id` field (required)
+    #[must_use]
     pub fn user_id(mut self, value: Uuid) -> Self {
         self.user_id = Some(value);
         self
     }
 
-    /// Set the display_name field (optional)
+    /// Set the `display_name` field (optional)
+    #[must_use]
     pub fn display_name(mut self, value: String) -> Self {
         self.display_name = Some(value);
         self
     }
 
-    /// Set the languages field (required)
+    /// Set the `languages` field (required)
+    #[must_use]
     pub fn languages(mut self, value: Vec<String>) -> Self {
         self.languages = Some(value);
         self
     }
 
-    /// Set the last_heartbeat_at field (optional)
+    /// Set the `last_heartbeat_at` field (optional)
+    #[must_use]
     pub fn last_heartbeat_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_heartbeat_at = Some(value);
         self
     }
 
-    /// Set the last_assigned_at field (optional)
+    /// Set the `last_assigned_at` field (optional)
+    #[must_use]
     pub fn last_assigned_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_assigned_at = Some(value);
         self
     }
 
-    /// Build the OperatorProfile entity
+    /// Build the `OperatorProfile` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<OperatorProfile, String> {
-        let user_id = self.user_id.ok_or_else(|| "user_id is required".to_string())?;
-        let languages = self.languages.ok_or_else(|| "languages is required".to_string())?;
+        let user_id = self
+            .user_id
+            .ok_or_else(|| "user_id is required".to_string())?;
+        let languages = self
+            .languages
+            .ok_or_else(|| "languages is required".to_string())?;
 
         Ok(OperatorProfile {
             id: Uuid::new_v4(),

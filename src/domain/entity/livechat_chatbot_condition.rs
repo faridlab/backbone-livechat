@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "livechat_chatbot_condition", rename_all = "snake_case")]
 pub enum LivechatChatbotCondition {
+    #[default]
     Always,
     OnlyIfNoOperator,
     OnlyIfOperator,
@@ -32,13 +31,7 @@ impl FromStr for LivechatChatbotCondition {
             "always" => Ok(Self::Always),
             "only_if_no_operator" => Ok(Self::OnlyIfNoOperator),
             "only_if_operator" => Ok(Self::OnlyIfOperator),
-            _ => Err(format!("Unknown LivechatChatbotCondition variant: {}", s)),
+            _ => Err(format!("Unknown LivechatChatbotCondition variant: {s}")),
         }
-    }
-}
-
-impl Default for LivechatChatbotCondition {
-    fn default() -> Self {
-        Self::Always
     }
 }
