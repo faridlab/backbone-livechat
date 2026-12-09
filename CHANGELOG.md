@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases before 0.11.0 are described in their release commits.
 
+## [0.12.0] - 2026-12-09
+
+### Changed
+
+- Best-effort side effects that used to fail silently are now logged: a failed rating prompt, cancel
+  notice, audit row, chatbot reaction, step preview, operator name read or website-binding lookup.
+  The action each rides on still succeeds; an unknown host stays a debug-level 404.
+- Requires backbone-auditlog 0.8.
+- The crate forbids unsafe code.
+
 ## [0.11.0] - 2026-12-06
 
 ### Security
