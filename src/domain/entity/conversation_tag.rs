@@ -1,18 +1,26 @@
+use super::AuditMetadata;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
-use super::AuditMetadata;
 
-/// Strongly-typed ID for ConversationTag
+/// Strongly-typed ID for `ConversationTag`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ConversationTagId(pub Uuid);
 
 impl ConversationTagId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for ConversationTagId {
@@ -29,38 +37,47 @@ impl std::str::FromStr for ConversationTagId {
 }
 
 impl From<Uuid> for ConversationTagId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<ConversationTagId> for Uuid {
-    fn from(id: ConversationTagId) -> Self { id.0 }
+    fn from(id: ConversationTagId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for ConversationTagId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for ConversationTagId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConversationTag {
     pub id: Uuid,
     pub name: String,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl ConversationTag {
-    /// Create a builder for ConversationTag
+    /// Create a builder for `ConversationTag`
+    #[must_use]
     pub fn builder() -> ConversationTagBuilder {
         <ConversationTagBuilder as Default>::default()
     }
 
-    /// Create a new ConversationTag with required fields
+    /// Create a new `ConversationTag` with required fields
+    #[must_use]
     pub fn new(name: String) -> Self {
         Self {
             id: Uuid::new_v4(),
@@ -70,55 +87,64 @@ impl ConversationTag {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> ConversationTagId {
         ConversationTagId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Partial Update
@@ -127,15 +153,14 @@ impl ConversationTag {
     /// Apply partial updates from a map of field name to JSON value
     pub fn apply_patch(&mut self, fields: std::collections::HashMap<String, serde_json::Value>) {
         for (key, value) in fields {
-            match key.as_str() {
-                "name" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.name = v; }
-                }
-                _ => {} // ignore unknown fields
+            if key != "name" {
+                continue; // ignore unknown fields
+            }
+            if let Ok(v) = serde_json::from_value(value) {
+                self.name = v;
             }
         }
     }
-
 }
 
 impl super::Entity for ConversationTag {
@@ -155,8 +180,8 @@ impl backbone_core::PersistentEntity for ConversationTag {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -190,25 +215,28 @@ impl backbone_orm::EntityRepoMeta for ConversationTag {
     }
 }
 
-/// Builder for ConversationTag entity
+/// Builder for the `ConversationTag` entity
 ///
-/// Provides a fluent API for constructing ConversationTag instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `ConversationTag` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct ConversationTagBuilder {
     name: Option<String>,
 }
 
 impl ConversationTagBuilder {
-    /// Set the name field (required)
+    /// Set the `name` field (required)
+    #[must_use]
     pub fn name(mut self, value: String) -> Self {
         self.name = Some(value);
         self
     }
 
-    /// Build the ConversationTag entity
+    /// Build the `ConversationTag` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<ConversationTag, String> {
         let name = self.name.ok_or_else(|| "name is required".to_string())?;
 

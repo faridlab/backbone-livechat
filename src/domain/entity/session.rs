@@ -1,23 +1,31 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::LivechatSessionStatus;
+use super::AuditMetadata;
+use super::LivechatCloseReason;
 use super::LivechatFailure;
 use super::LivechatSessionOutcome;
-use super::LivechatCloseReason;
-use super::AuditMetadata;
+use super::LivechatSessionStatus;
 
-/// Strongly-typed ID for Session
+/// Strongly-typed ID for `Session`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct SessionId(pub Uuid);
 
 impl SessionId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for SessionId {
@@ -34,23 +42,31 @@ impl std::str::FromStr for SessionId {
 }
 
 impl From<Uuid> for SessionId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<SessionId> for Uuid {
-    fn from(id: SessionId) -> Self { id.0 }
+    fn from(id: SessionId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for SessionId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for SessionId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Session {
     pub id: Uuid,
     pub channel_id: Uuid,
@@ -77,18 +93,27 @@ pub struct Session {
     pub is_test: bool,
     pub error_detail: Option<String>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl Session {
-    /// Create a builder for Session
+    /// Create a builder for `Session`
+    #[must_use]
     pub fn builder() -> SessionBuilder {
         <SessionBuilder as Default>::default()
     }
 
-    /// Create a new Session with required fields
-    pub fn new(channel_id: Uuid, failure: LivechatFailure, expertise_names: Vec<String>, is_pending_request: bool, message_count: i32, last_interest_at: DateTime<Utc>, is_test: bool) -> Self {
+    /// Create a new `Session` with required fields
+    #[must_use]
+    pub fn new(
+        channel_id: Uuid,
+        failure: LivechatFailure,
+        expertise_names: Vec<String>,
+        is_pending_request: bool,
+        message_count: i32,
+        last_interest_at: DateTime<Utc>,
+        is_test: bool,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             channel_id,
@@ -119,156 +144,182 @@ impl Session {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> SessionId {
         SessionId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
 
     /// Get the current status
+    #[must_use]
     pub fn status(&self) -> Option<&LivechatSessionStatus> {
         self.status.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the title field (chainable)
+    /// Set the `title` field (chainable)
+    #[must_use]
     pub fn with_title(mut self, value: String) -> Self {
         self.title = Some(value);
         self
     }
 
-    /// Set the status field (chainable)
+    /// Set the `status` field (chainable)
+    #[must_use]
     pub fn with_status(mut self, value: LivechatSessionStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    /// Set the outcome field (chainable)
+    /// Set the `outcome` field (chainable)
+    #[must_use]
     pub fn with_outcome(mut self, value: LivechatSessionOutcome) -> Self {
         self.outcome = Some(value);
         self
     }
 
-    /// Set the close_reason field (chainable)
+    /// Set the `close_reason` field (chainable)
+    #[must_use]
     pub fn with_close_reason(mut self, value: LivechatCloseReason) -> Self {
         self.close_reason = Some(value);
         self
     }
 
-    /// Set the closed_at field (chainable)
+    /// Set the `closed_at` field (chainable)
+    #[must_use]
     pub fn with_closed_at(mut self, value: DateTime<Utc>) -> Self {
         self.closed_at = Some(value);
         self
     }
 
-    /// Set the operator_user_id field (chainable)
+    /// Set the `operator_user_id` field (chainable)
+    #[must_use]
     pub fn with_operator_user_id(mut self, value: Uuid) -> Self {
         self.operator_user_id = Some(value);
         self
     }
 
-    /// Set the chatbot_current_step_id field (chainable)
+    /// Set the `chatbot_current_step_id` field (chainable)
+    #[must_use]
     pub fn with_chatbot_current_step_id(mut self, value: Uuid) -> Self {
         self.chatbot_current_step_id = Some(value);
         self
     }
 
-    /// Set the website_visitor_id field (chainable)
+    /// Set the `website_visitor_id` field (chainable)
+    #[must_use]
     pub fn with_website_visitor_id(mut self, value: Uuid) -> Self {
         self.website_visitor_id = Some(value);
         self
     }
 
-    /// Set the visitor_country_code field (chainable)
+    /// Set the `visitor_country_code` field (chainable)
+    #[must_use]
     pub fn with_visitor_country_code(mut self, value: String) -> Self {
         self.visitor_country_code = Some(value);
         self
     }
 
-    /// Set the visitor_timezone field (chainable)
+    /// Set the `visitor_timezone` field (chainable)
+    #[must_use]
     pub fn with_visitor_timezone(mut self, value: String) -> Self {
         self.visitor_timezone = Some(value);
         self
     }
 
-    /// Set the crm_lead_id field (chainable)
+    /// Set the `crm_lead_id` field (chainable)
+    #[must_use]
     pub fn with_crm_lead_id(mut self, value: Uuid) -> Self {
         self.crm_lead_id = Some(value);
         self
     }
 
-    /// Set the visitor_language field (chainable)
+    /// Set the `visitor_language` field (chainable)
+    #[must_use]
     pub fn with_visitor_language(mut self, value: String) -> Self {
         self.visitor_language = Some(value);
         self
     }
 
-    /// Set the first_response_at field (chainable)
+    /// Set the `first_response_at` field (chainable)
+    #[must_use]
     pub fn with_first_response_at(mut self, value: DateTime<Utc>) -> Self {
         self.first_response_at = Some(value);
         self
     }
 
-    /// Set the last_visitor_message_at field (chainable)
+    /// Set the `last_visitor_message_at` field (chainable)
+    #[must_use]
     pub fn with_last_visitor_message_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_visitor_message_at = Some(value);
         self
     }
 
-    /// Set the last_operator_message_at field (chainable)
+    /// Set the `last_operator_message_at` field (chainable)
+    #[must_use]
     pub fn with_last_operator_message_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_operator_message_at = Some(value);
         self
     }
 
-    /// Set the error_detail field (chainable)
+    /// Set the `error_detail` field (chainable)
+    #[must_use]
     pub fn with_error_detail(mut self, value: String) -> Self {
         self.error_detail = Some(value);
         self
@@ -279,83 +330,129 @@ impl Session {
     // ==========================================================
 
     /// Apply partial updates from a map of field name to JSON value
+    #[allow(clippy::too_many_lines, reason = "one match arm per patchable column")]
     pub fn apply_patch(&mut self, fields: std::collections::HashMap<String, serde_json::Value>) {
         for (key, value) in fields {
             match key.as_str() {
                 "channel_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.channel_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.channel_id = v;
+                    }
                 }
                 "title" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.title = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.title = v;
+                    }
                 }
                 "status" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.status = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.status = v;
+                    }
                 }
                 "failure" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.failure = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.failure = v;
+                    }
                 }
                 "outcome" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.outcome = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.outcome = v;
+                    }
                 }
                 "close_reason" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.close_reason = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.close_reason = v;
+                    }
                 }
                 "closed_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.closed_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.closed_at = v;
+                    }
                 }
                 "operator_user_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.operator_user_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.operator_user_id = v;
+                    }
                 }
                 "chatbot_current_step_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.chatbot_current_step_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.chatbot_current_step_id = v;
+                    }
                 }
                 "expertise_names" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.expertise_names = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.expertise_names = v;
+                    }
                 }
                 "website_visitor_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.website_visitor_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.website_visitor_id = v;
+                    }
                 }
                 "visitor_country_code" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.visitor_country_code = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.visitor_country_code = v;
+                    }
                 }
                 "visitor_timezone" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.visitor_timezone = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.visitor_timezone = v;
+                    }
                 }
                 "is_pending_request" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_pending_request = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_pending_request = v;
+                    }
                 }
                 "crm_lead_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.crm_lead_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.crm_lead_id = v;
+                    }
                 }
                 "visitor_language" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.visitor_language = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.visitor_language = v;
+                    }
                 }
                 "message_count" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.message_count = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.message_count = v;
+                    }
                 }
                 "first_response_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.first_response_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.first_response_at = v;
+                    }
                 }
                 "last_interest_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.last_interest_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.last_interest_at = v;
+                    }
                 }
                 "last_visitor_message_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.last_visitor_message_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.last_visitor_message_at = v;
+                    }
                 }
                 "last_operator_message_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.last_operator_message_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.last_operator_message_at = v;
+                    }
                 }
                 "is_test" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_test = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_test = v;
+                    }
                 }
                 "error_detail" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.error_detail = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.error_detail = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for Session {
@@ -372,17 +469,19 @@ impl super::Entity for Session {
 
 impl backbone_core::PersistentEntity for Session {
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("channel_id", "livechat.channels", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "channel_id",
+            "livechat.channels",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -416,13 +515,25 @@ impl backbone_orm::EntityRepoMeta for Session {
         m.insert("crm_lead_id".to_string(), "uuid".to_string());
         m.insert("status".to_string(), "livechat_session_status".to_string());
         m.insert("failure".to_string(), "livechat_failure".to_string());
-        m.insert("outcome".to_string(), "livechat_session_outcome".to_string());
-        m.insert("close_reason".to_string(), "livechat_close_reason".to_string());
+        m.insert(
+            "outcome".to_string(),
+            "livechat_session_outcome".to_string(),
+        );
+        m.insert(
+            "close_reason".to_string(),
+            "livechat_close_reason".to_string(),
+        );
         m.insert("closed_at".to_string(), "timestamptz".to_string());
         m.insert("first_response_at".to_string(), "timestamptz".to_string());
         m.insert("last_interest_at".to_string(), "timestamptz".to_string());
-        m.insert("last_visitor_message_at".to_string(), "timestamptz".to_string());
-        m.insert("last_operator_message_at".to_string(), "timestamptz".to_string());
+        m.insert(
+            "last_visitor_message_at".to_string(),
+            "timestamptz".to_string(),
+        );
+        m.insert(
+            "last_operator_message_at".to_string(),
+            "timestamptz".to_string(),
+        );
         m
     }
     fn search_fields() -> &'static [&'static str] {
@@ -433,10 +544,10 @@ impl backbone_orm::EntityRepoMeta for Session {
     }
 }
 
-/// Builder for Session entity
+/// Builder for the `Session` entity
 ///
-/// Provides a fluent API for constructing Session instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `Session` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct SessionBuilder {
     channel_id: Option<Uuid>,
@@ -465,150 +576,181 @@ pub struct SessionBuilder {
 }
 
 impl SessionBuilder {
-    /// Set the channel_id field (required)
+    /// Set the `channel_id` field (required)
+    #[must_use]
     pub fn channel_id(mut self, value: Uuid) -> Self {
         self.channel_id = Some(value);
         self
     }
 
-    /// Set the title field (optional)
+    /// Set the `title` field (optional)
+    #[must_use]
     pub fn title(mut self, value: String) -> Self {
         self.title = Some(value);
         self
     }
 
-    /// Set the status field (default: `Default::default()`)
+    /// Set the `status` field (default: `<Option<LivechatSessionStatus>>::default()`)
+    #[must_use]
     pub fn status(mut self, value: LivechatSessionStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    /// Set the failure field (default: `LivechatFailure::default()`)
+    /// Set the `failure` field (default: `LivechatFailure::default()`)
+    #[must_use]
     pub fn failure(mut self, value: LivechatFailure) -> Self {
         self.failure = Some(value);
         self
     }
 
-    /// Set the outcome field (optional)
+    /// Set the `outcome` field (optional)
+    #[must_use]
     pub fn outcome(mut self, value: LivechatSessionOutcome) -> Self {
         self.outcome = Some(value);
         self
     }
 
-    /// Set the close_reason field (optional)
+    /// Set the `close_reason` field (optional)
+    #[must_use]
     pub fn close_reason(mut self, value: LivechatCloseReason) -> Self {
         self.close_reason = Some(value);
         self
     }
 
-    /// Set the closed_at field (optional)
+    /// Set the `closed_at` field (optional)
+    #[must_use]
     pub fn closed_at(mut self, value: DateTime<Utc>) -> Self {
         self.closed_at = Some(value);
         self
     }
 
-    /// Set the operator_user_id field (optional)
+    /// Set the `operator_user_id` field (optional)
+    #[must_use]
     pub fn operator_user_id(mut self, value: Uuid) -> Self {
         self.operator_user_id = Some(value);
         self
     }
 
-    /// Set the chatbot_current_step_id field (optional)
+    /// Set the `chatbot_current_step_id` field (optional)
+    #[must_use]
     pub fn chatbot_current_step_id(mut self, value: Uuid) -> Self {
         self.chatbot_current_step_id = Some(value);
         self
     }
 
-    /// Set the expertise_names field (required)
+    /// Set the `expertise_names` field (required)
+    #[must_use]
     pub fn expertise_names(mut self, value: Vec<String>) -> Self {
         self.expertise_names = Some(value);
         self
     }
 
-    /// Set the website_visitor_id field (optional)
+    /// Set the `website_visitor_id` field (optional)
+    #[must_use]
     pub fn website_visitor_id(mut self, value: Uuid) -> Self {
         self.website_visitor_id = Some(value);
         self
     }
 
-    /// Set the visitor_country_code field (optional)
+    /// Set the `visitor_country_code` field (optional)
+    #[must_use]
     pub fn visitor_country_code(mut self, value: String) -> Self {
         self.visitor_country_code = Some(value);
         self
     }
 
-    /// Set the visitor_timezone field (optional)
+    /// Set the `visitor_timezone` field (optional)
+    #[must_use]
     pub fn visitor_timezone(mut self, value: String) -> Self {
         self.visitor_timezone = Some(value);
         self
     }
 
-    /// Set the is_pending_request field (default: `false`)
+    /// Set the `is_pending_request` field (default: `false`)
+    #[must_use]
     pub fn is_pending_request(mut self, value: bool) -> Self {
         self.is_pending_request = Some(value);
         self
     }
 
-    /// Set the crm_lead_id field (optional)
+    /// Set the `crm_lead_id` field (optional)
+    #[must_use]
     pub fn crm_lead_id(mut self, value: Uuid) -> Self {
         self.crm_lead_id = Some(value);
         self
     }
 
-    /// Set the visitor_language field (optional)
+    /// Set the `visitor_language` field (optional)
+    #[must_use]
     pub fn visitor_language(mut self, value: String) -> Self {
         self.visitor_language = Some(value);
         self
     }
 
-    /// Set the message_count field (default: `0`)
+    /// Set the `message_count` field (default: `0`)
+    #[must_use]
     pub fn message_count(mut self, value: i32) -> Self {
         self.message_count = Some(value);
         self
     }
 
-    /// Set the first_response_at field (optional)
+    /// Set the `first_response_at` field (optional)
+    #[must_use]
     pub fn first_response_at(mut self, value: DateTime<Utc>) -> Self {
         self.first_response_at = Some(value);
         self
     }
 
-    /// Set the last_interest_at field (default: `Utc::now()`)
+    /// Set the `last_interest_at` field (default: the time `build_at` is given)
+    #[must_use]
     pub fn last_interest_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_interest_at = Some(value);
         self
     }
 
-    /// Set the last_visitor_message_at field (optional)
+    /// Set the `last_visitor_message_at` field (optional)
+    #[must_use]
     pub fn last_visitor_message_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_visitor_message_at = Some(value);
         self
     }
 
-    /// Set the last_operator_message_at field (optional)
+    /// Set the `last_operator_message_at` field (optional)
+    #[must_use]
     pub fn last_operator_message_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_operator_message_at = Some(value);
         self
     }
 
-    /// Set the is_test field (default: `false`)
+    /// Set the `is_test` field (default: `false`)
+    #[must_use]
     pub fn is_test(mut self, value: bool) -> Self {
         self.is_test = Some(value);
         self
     }
 
-    /// Set the error_detail field (optional)
+    /// Set the `error_detail` field (optional)
+    #[must_use]
     pub fn error_detail(mut self, value: String) -> Self {
         self.error_detail = Some(value);
         self
     }
 
-    /// Build the Session entity
+    /// Build the `Session` entity
     ///
-    /// Returns Err if any required field without a default is missing.
-    pub fn build(self) -> Result<Session, String> {
-        let channel_id = self.channel_id.ok_or_else(|| "channel_id is required".to_string())?;
-        let expertise_names = self.expertise_names.ok_or_else(|| "expertise_names is required".to_string())?;
+    /// `now` fills the time defaults no setter gave.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
+    pub fn build_at(self, now: DateTime<Utc>) -> Result<Session, String> {
+        let channel_id = self
+            .channel_id
+            .ok_or_else(|| "channel_id is required".to_string())?;
+        let expertise_names = self
+            .expertise_names
+            .ok_or_else(|| "expertise_names is required".to_string())?;
 
         Ok(Session {
             id: Uuid::new_v4(),
@@ -630,7 +772,7 @@ impl SessionBuilder {
             visitor_language: self.visitor_language,
             message_count: self.message_count.unwrap_or(0),
             first_response_at: self.first_response_at,
-            last_interest_at: self.last_interest_at.unwrap_or(Utc::now()),
+            last_interest_at: self.last_interest_at.unwrap_or(now),
             last_visitor_message_at: self.last_visitor_message_at,
             last_operator_message_at: self.last_operator_message_at,
             is_test: self.is_test.unwrap_or(false),

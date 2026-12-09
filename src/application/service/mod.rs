@@ -7,9 +7,9 @@
 pub mod error;
 pub use error::{ServiceError, ServiceResult};
 
-pub mod channel_service;
 pub mod channel_member_service;
 pub mod channel_rule_service;
+pub mod channel_service;
 pub mod chatbot_answer_service;
 pub mod chatbot_message_service;
 pub mod chatbot_script_service;
@@ -24,36 +24,35 @@ pub mod rating_service;
 pub mod session_service;
 pub mod session_tag_service;
 
-
-pub use channel_service::ChannelService;
+pub use channel_member_service::ChannelMemberRowRules;
 pub use channel_member_service::ChannelMemberService;
+pub use channel_rule_service::ChannelRuleRowRules;
 pub use channel_rule_service::ChannelRuleService;
+pub use channel_service::ChannelRowRules;
+pub use channel_service::ChannelService;
+pub use chatbot_answer_service::ChatbotAnswerRowRules;
 pub use chatbot_answer_service::ChatbotAnswerService;
+pub use chatbot_message_service::ChatbotMessageRowRules;
 pub use chatbot_message_service::ChatbotMessageService;
+pub use chatbot_script_service::ChatbotScriptRowRules;
 pub use chatbot_script_service::ChatbotScriptService;
+pub use chatbot_step_service::ChatbotStepRowRules;
 pub use chatbot_step_service::ChatbotStepService;
+pub use chatbot_step_trigger_service::ChatbotStepTriggerRowRules;
 pub use chatbot_step_trigger_service::ChatbotStepTriggerService;
+pub use conversation_tag_service::ConversationTagRowRules;
 pub use conversation_tag_service::ConversationTagService;
+pub use expertise_tag_service::ExpertiseTagRowRules;
 pub use expertise_tag_service::ExpertiseTagService;
+pub use member_history_service::MemberHistoryRowRules;
 pub use member_history_service::MemberHistoryService;
+pub use operator_expertise_service::OperatorExpertiseRowRules;
 pub use operator_expertise_service::OperatorExpertiseService;
+pub use operator_profile_service::OperatorProfileRowRules;
 pub use operator_profile_service::OperatorProfileService;
 pub use rating_service::RatingService;
 pub use session_service::SessionService;
 pub use session_tag_service::SessionTagService;
-pub use channel_service::ChannelRowRules;
-pub use channel_member_service::ChannelMemberRowRules;
-pub use channel_rule_service::ChannelRuleRowRules;
-pub use chatbot_answer_service::ChatbotAnswerRowRules;
-pub use chatbot_message_service::ChatbotMessageRowRules;
-pub use chatbot_script_service::ChatbotScriptRowRules;
-pub use chatbot_step_service::ChatbotStepRowRules;
-pub use chatbot_step_trigger_service::ChatbotStepTriggerRowRules;
-pub use conversation_tag_service::ConversationTagRowRules;
-pub use expertise_tag_service::ExpertiseTagRowRules;
-pub use member_history_service::MemberHistoryRowRules;
-pub use operator_expertise_service::OperatorExpertiseRowRules;
-pub use operator_profile_service::OperatorProfileRowRules;
 pub mod rating_row_rules;
 pub use rating_row_rules::RatingRowRules;
 pub mod session_row_rules;
@@ -62,6 +61,7 @@ pub use session_tag_service::SessionTagRowRules;
 
 /// A `ChannelService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_channel_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ChannelRepository>,
 ) -> ChannelService {
@@ -70,102 +70,127 @@ pub fn build_channel_service(
 
 /// A `ChannelMemberService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_channel_member_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ChannelMemberRepository>,
 ) -> ChannelMemberService {
-    ChannelMemberService::with_repository(repository).with_guard(std::sync::Arc::new(ChannelMemberRowRules))
+    ChannelMemberService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ChannelMemberRowRules))
 }
 
 /// A `ChannelRuleService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_channel_rule_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ChannelRuleRepository>,
 ) -> ChannelRuleService {
-    ChannelRuleService::with_repository(repository).with_guard(std::sync::Arc::new(ChannelRuleRowRules))
+    ChannelRuleService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ChannelRuleRowRules))
 }
 
 /// A `ChatbotAnswerService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_chatbot_answer_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ChatbotAnswerRepository>,
 ) -> ChatbotAnswerService {
-    ChatbotAnswerService::with_repository(repository).with_guard(std::sync::Arc::new(ChatbotAnswerRowRules))
+    ChatbotAnswerService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ChatbotAnswerRowRules))
 }
 
 /// A `ChatbotMessageService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_chatbot_message_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ChatbotMessageRepository>,
 ) -> ChatbotMessageService {
-    ChatbotMessageService::with_repository(repository).with_guard(std::sync::Arc::new(ChatbotMessageRowRules))
+    ChatbotMessageService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ChatbotMessageRowRules))
 }
 
 /// A `ChatbotScriptService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_chatbot_script_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ChatbotScriptRepository>,
 ) -> ChatbotScriptService {
-    ChatbotScriptService::with_repository(repository).with_guard(std::sync::Arc::new(ChatbotScriptRowRules))
+    ChatbotScriptService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ChatbotScriptRowRules))
 }
 
 /// A `ChatbotStepService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_chatbot_step_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ChatbotStepRepository>,
 ) -> ChatbotStepService {
-    ChatbotStepService::with_repository(repository).with_guard(std::sync::Arc::new(ChatbotStepRowRules))
+    ChatbotStepService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ChatbotStepRowRules))
 }
 
 /// A `ChatbotStepTriggerService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_chatbot_step_trigger_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ChatbotStepTriggerRepository>,
 ) -> ChatbotStepTriggerService {
-    ChatbotStepTriggerService::with_repository(repository).with_guard(std::sync::Arc::new(ChatbotStepTriggerRowRules))
+    ChatbotStepTriggerService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ChatbotStepTriggerRowRules))
 }
 
 /// A `ConversationTagService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_conversation_tag_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ConversationTagRepository>,
 ) -> ConversationTagService {
-    ConversationTagService::with_repository(repository).with_guard(std::sync::Arc::new(ConversationTagRowRules))
+    ConversationTagService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ConversationTagRowRules))
 }
 
 /// A `ExpertiseTagService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_expertise_tag_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ExpertiseTagRepository>,
 ) -> ExpertiseTagService {
-    ExpertiseTagService::with_repository(repository).with_guard(std::sync::Arc::new(ExpertiseTagRowRules))
+    ExpertiseTagService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ExpertiseTagRowRules))
 }
 
 /// A `MemberHistoryService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_member_history_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::MemberHistoryRepository>,
 ) -> MemberHistoryService {
-    MemberHistoryService::with_repository(repository).with_guard(std::sync::Arc::new(MemberHistoryRowRules))
+    MemberHistoryService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(MemberHistoryRowRules))
 }
 
 /// A `OperatorExpertiseService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_operator_expertise_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::OperatorExpertiseRepository>,
 ) -> OperatorExpertiseService {
-    OperatorExpertiseService::with_repository(repository).with_guard(std::sync::Arc::new(OperatorExpertiseRowRules))
+    OperatorExpertiseService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(OperatorExpertiseRowRules))
 }
 
 /// A `OperatorProfileService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_operator_profile_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::OperatorProfileRepository>,
 ) -> OperatorProfileService {
-    OperatorProfileService::with_repository(repository).with_guard(std::sync::Arc::new(OperatorProfileRowRules))
+    OperatorProfileService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(OperatorProfileRowRules))
 }
 
 /// A `RatingService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_rating_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::RatingRepository>,
 ) -> RatingService {
@@ -174,6 +199,7 @@ pub fn build_rating_service(
 
 /// A `SessionService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_session_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::SessionRepository>,
 ) -> SessionService {
@@ -182,10 +208,12 @@ pub fn build_session_service(
 
 /// A `SessionTagService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_session_tag_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::SessionTagRepository>,
 ) -> SessionTagService {
-    SessionTagService::with_repository(repository).with_guard(std::sync::Arc::new(SessionTagRowRules))
+    SessionTagService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(SessionTagRowRules))
 }
 
 // This directory's extension (hand-written; ADR-0031).

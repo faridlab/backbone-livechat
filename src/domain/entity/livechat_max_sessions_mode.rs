@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "livechat_max_sessions_mode", rename_all = "snake_case")]
 pub enum LivechatMaxSessionsMode {
+    #[default]
     Unlimited,
     Limited,
 }
@@ -29,13 +28,7 @@ impl FromStr for LivechatMaxSessionsMode {
         match s.to_lowercase().as_str() {
             "unlimited" => Ok(Self::Unlimited),
             "limited" => Ok(Self::Limited),
-            _ => Err(format!("Unknown LivechatMaxSessionsMode variant: {}", s)),
+            _ => Err(format!("Unknown LivechatMaxSessionsMode variant: {s}")),
         }
-    }
-}
-
-impl Default for LivechatMaxSessionsMode {
-    fn default() -> Self {
-        Self::Unlimited
     }
 }

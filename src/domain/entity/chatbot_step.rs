@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::LivechatStepType;
 use super::AuditMetadata;
+use super::LivechatStepType;
 
-/// Strongly-typed ID for ChatbotStep
+/// Strongly-typed ID for `ChatbotStep`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ChatbotStepId(pub Uuid);
 
 impl ChatbotStepId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for ChatbotStepId {
@@ -31,23 +39,31 @@ impl std::str::FromStr for ChatbotStepId {
 }
 
 impl From<Uuid> for ChatbotStepId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<ChatbotStepId> for Uuid {
-    fn from(id: ChatbotStepId) -> Self { id.0 }
+    fn from(id: ChatbotStepId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for ChatbotStepId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for ChatbotStepId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatbotStep {
     pub id: Uuid,
     pub chatbot_script_id: Uuid,
@@ -56,18 +72,24 @@ pub struct ChatbotStep {
     pub message: Option<String>,
     pub expertise_tag_ids: Vec<Uuid>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl ChatbotStep {
-    /// Create a builder for ChatbotStep
+    /// Create a builder for `ChatbotStep`
+    #[must_use]
     pub fn builder() -> ChatbotStepBuilder {
         <ChatbotStepBuilder as Default>::default()
     }
 
-    /// Create a new ChatbotStep with required fields
-    pub fn new(chatbot_script_id: Uuid, sequence: i32, step_type: LivechatStepType, expertise_tag_ids: Vec<Uuid>) -> Self {
+    /// Create a new `ChatbotStep` with required fields
+    #[must_use]
+    pub fn new(
+        chatbot_script_id: Uuid,
+        sequence: i32,
+        step_type: LivechatStepType,
+        expertise_tag_ids: Vec<Uuid>,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             chatbot_script_id,
@@ -80,61 +102,71 @@ impl ChatbotStep {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> ChatbotStepId {
         ChatbotStepId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the message field (chainable)
+    /// Set the `message` field (chainable)
+    #[must_use]
     pub fn with_message(mut self, value: String) -> Self {
         self.message = Some(value);
         self
@@ -149,25 +181,34 @@ impl ChatbotStep {
         for (key, value) in fields {
             match key.as_str() {
                 "chatbot_script_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.chatbot_script_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.chatbot_script_id = v;
+                    }
                 }
                 "sequence" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.sequence = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.sequence = v;
+                    }
                 }
                 "step_type" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.step_type = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.step_type = v;
+                    }
                 }
                 "message" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.message = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.message = v;
+                    }
                 }
                 "expertise_tag_ids" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.expertise_tag_ids = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.expertise_tag_ids = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for ChatbotStep {
@@ -184,17 +225,19 @@ impl super::Entity for ChatbotStep {
 
 impl backbone_core::PersistentEntity for ChatbotStep {
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("chatbot_script_id", "livechat.chatbot_scripts", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "chatbot_script_id",
+            "livechat.chatbot_scripts",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -233,10 +276,10 @@ impl backbone_orm::EntityRepoMeta for ChatbotStep {
     }
 }
 
-/// Builder for ChatbotStep entity
+/// Builder for the `ChatbotStep` entity
 ///
-/// Provides a fluent API for constructing ChatbotStep instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `ChatbotStep` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct ChatbotStepBuilder {
     chatbot_script_id: Option<Uuid>,
@@ -247,43 +290,56 @@ pub struct ChatbotStepBuilder {
 }
 
 impl ChatbotStepBuilder {
-    /// Set the chatbot_script_id field (required)
+    /// Set the `chatbot_script_id` field (required)
+    #[must_use]
     pub fn chatbot_script_id(mut self, value: Uuid) -> Self {
         self.chatbot_script_id = Some(value);
         self
     }
 
-    /// Set the sequence field (required)
+    /// Set the `sequence` field (required)
+    #[must_use]
     pub fn sequence(mut self, value: i32) -> Self {
         self.sequence = Some(value);
         self
     }
 
-    /// Set the step_type field (default: `LivechatStepType::default()`)
+    /// Set the `step_type` field (default: `LivechatStepType::default()`)
+    #[must_use]
     pub fn step_type(mut self, value: LivechatStepType) -> Self {
         self.step_type = Some(value);
         self
     }
 
-    /// Set the message field (optional)
+    /// Set the `message` field (optional)
+    #[must_use]
     pub fn message(mut self, value: String) -> Self {
         self.message = Some(value);
         self
     }
 
-    /// Set the expertise_tag_ids field (required)
+    /// Set the `expertise_tag_ids` field (required)
+    #[must_use]
     pub fn expertise_tag_ids(mut self, value: Vec<Uuid>) -> Self {
         self.expertise_tag_ids = Some(value);
         self
     }
 
-    /// Build the ChatbotStep entity
+    /// Build the `ChatbotStep` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<ChatbotStep, String> {
-        let chatbot_script_id = self.chatbot_script_id.ok_or_else(|| "chatbot_script_id is required".to_string())?;
-        let sequence = self.sequence.ok_or_else(|| "sequence is required".to_string())?;
-        let expertise_tag_ids = self.expertise_tag_ids.ok_or_else(|| "expertise_tag_ids is required".to_string())?;
+        let chatbot_script_id = self
+            .chatbot_script_id
+            .ok_or_else(|| "chatbot_script_id is required".to_string())?;
+        let sequence = self
+            .sequence
+            .ok_or_else(|| "sequence is required".to_string())?;
+        let expertise_tag_ids = self
+            .expertise_tag_ids
+            .ok_or_else(|| "expertise_tag_ids is required".to_string())?;
 
         Ok(ChatbotStep {
             id: Uuid::new_v4(),

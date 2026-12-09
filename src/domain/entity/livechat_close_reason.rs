@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "livechat_close_reason", rename_all = "snake_case")]
 pub enum LivechatCloseReason {
+    #[default]
     VisitorLeft,
     OperatorClosed,
     BotCompleted,
@@ -41,13 +40,7 @@ impl FromStr for LivechatCloseReason {
             "expired" => Ok(Self::Expired),
             "cancelled" => Ok(Self::Cancelled),
             "request_declined" => Ok(Self::RequestDeclined),
-            _ => Err(format!("Unknown LivechatCloseReason variant: {}", s)),
+            _ => Err(format!("Unknown LivechatCloseReason variant: {s}")),
         }
-    }
-}
-
-impl Default for LivechatCloseReason {
-    fn default() -> Self {
-        Self::VisitorLeft
     }
 }
